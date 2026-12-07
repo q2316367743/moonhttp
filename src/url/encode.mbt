@@ -43,8 +43,8 @@ fn write_escape(buf : StringBuilder, byte : Int32) -> Unit {
 /// - `[` 与 `]` 会被转义成 `%5B`/`%5D`。这一点常被误解：axios 生成的确实是
 ///   `tags%5B%5D=a`（见 axios 自己的 buildURL 测试），而不是字面的 `tags[]=a`。
 pub fn encode_component(text : StringView) -> String {
-  // size_hint 按两倍估：转义后大多数非 ASCII 字符会变成 3 个字节。
-  let buf = StringBuilder(size_hint=text.length() * 2)
+  // capacity 按两倍估：转义后大多数非 ASCII 字符会变成 3 个字节。
+  let buf = StringBuilder(capacity=text.length() * 2)
   for byte in @utf8.encode(text) {
     let code_point = byte.to_char().to_int()
     if is_kept(byte) {

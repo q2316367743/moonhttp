@@ -210,7 +210,7 @@ fn multipart_body(form : FormData, boundary : String) -> Bytes {
         buf.write_string_utf8("\"\r\nContent-Type: ")
         buf.write_string_utf8(file.content_type)
         buf.write_string_utf8("\r\n\r\n")
-        buf.write_bytes(file.bytes)
+        buf.write_bytesview(file.bytes)
       }
     }
     buf.write_string_utf8("\r\n")
@@ -230,7 +230,7 @@ fn multipart_body(form : FormData, boundary : String) -> Bytes {
 fn escape_disposition(value : StringView) -> String {
   // 这里用 StringBuilder（UTF-16 语义），最后交给 Buffer 编码成 UTF-8；
   // 只有 `write_char`/`write_string` 可用，没有 Buffer 那套按编码分家的写入方法。
-  let buf = StringBuilder(size_hint=value.length())
+  let buf = StringBuilder(capacity=value.length())
   for c in value {
     if c == '"' {
       buf.write_string("%22")

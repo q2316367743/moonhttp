@@ -5,7 +5,6 @@
 //
 // 用 `moon run src/main/cookies` 执行。本包不随模块发布（.moonignore 排除）。
 import {
-  "moonbitlang/async",
   "q2316367743/moonhttp",
 }
 

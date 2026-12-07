@@ -59,7 +59,7 @@ pub fn encode_body(text : String, encoding : ResponseEncoding) -> Bytes {
 /// 超出上限的写 `?`（所以代理对会写成两个 `?`）。与 `decode_body` 里 latin1
 /// 那条自写的解码循环对称。
 fn encode_single_byte(text : String, max_code_unit : Int32) -> Bytes {
-  let buf = @buffer.Buffer::Buffer(size_hint=text.length())
+  let buf = @buffer.Buffer::Buffer(capacity=text.length())
   for code_unit in text.code_units() {
     buf.write_byte(
       if code_unit.to_int() <= max_code_unit {

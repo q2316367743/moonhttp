@@ -34,11 +34,11 @@ pub fn render_chunk_frame(data : Bytes) -> Bytes raise ParseError {
   if data.length() == 0 {
     raise ParseError::Malformed("chunked 数据帧不能是空字节")
   }
-  let buf = @buffer.Buffer::Buffer(size_hint=data.length() + 16)
+  let buf = @buffer.Buffer::Buffer(capacity=data.length() + 16)
   write_hex_size(buf, data.length())
   buf.write_byte(b'\r')
   buf.write_byte(b'\n')
-  buf.write_bytes(data)
+  buf.write_bytesview(data)
   buf.write_byte(b'\r')
   buf.write_byte(b'\n')
   buf.to_bytes()
@@ -48,7 +48,7 @@ pub fn render_chunk_frame(data : Bytes) -> Bytes raise ParseError {
 /// 终止帧：`0 CRLF CRLF`。trailer 节为空——本项目不发 trailer，
 /// 解码侧（`ChunkDecoder`）也按既定口径把 trailer 丢弃（见 chunked.mbt）。
 pub fn render_last_chunk() -> Bytes {
-  let buf = @buffer.Buffer::Buffer(size_hint=5)
+  let buf = @buffer.Buffer::Buffer(capacity=5)
   buf.write_byte(b'0')
   buf.write_byte(b'\r')
   buf.write_byte(b'\n')

@@ -35,7 +35,7 @@ async fn drain_into(
 ) -> Unit {
   let mut loaded = 0
   while read() is Some(chunk) {
-    buffer.write_bytes(chunk)
+    buffer.write_bytesview(chunk)
     loaded = loaded + chunk.length()
     match on_progress {
       Some(report) => {

@@ -7,7 +7,7 @@
 /// 包内可见（`fn` 而非 `pub fn`）：规范化是 `Headers` 的封装细节，
 /// 外部使用者不应该依赖「key 是小写的」这一实现事实。
 fn normalize_name(name : StringView) -> String {
-  let buf = StringBuilder(size_hint=name.length())
+  let buf = StringBuilder(capacity=name.length())
   for c in name {
     buf.write_char(c.to_ascii_lowercase())
   }

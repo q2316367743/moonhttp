@@ -51,6 +51,8 @@ moonhttp/
 
 所以唯一的代价是：使用方的构造器模式要写类型限定的形式 `catch { @moonhttp.HttpError::HttpError(info) => ... }`。类型注解、方法调用、`raise` 签名、单 import 全部不变；项目内受影响的写法在迁移时只有三处（其余用例本来就是「通配 catch + 访问器」风格）。
 
+**2026-12-07 对齐 MoonBit 1.0 工具链（moonc v1.0.0-rc1 / core 1.0）**：core 把 `Buffer::Buffer(size_hint=)` / `StringBuilder(size_hint=)` 改成了 `capacity=`，`Buffer::write_bytes` 改成了 `write_bytesview`（旧名保留为 deprecated alias）；同时 `unused_package` 告警会把示例包里已不再使用的 `moonbitlang/async` 直接依赖点名。CI 的 `moon check --deny-warn` 把这些告警当错误，所以升级工具链时必须一并迁移调用点（行为不变，只换 API 名）：`src/headers/headers.mbt`、`src/url/encode.mbt`、`src/httpproto/`（`request_line.mbt` / `chunk_render.mbt` / `chunked.mbt`）、`src/util/response.mbt`、`src/config/form.mbt`、`src/transport/stream_all.mbt` 与 `src/main/` 五个示例包的 `moon.pkg`。
+
 **能干净独立出去的依然是「签名里不出现门面类型」的纯逻辑**——`sse/`、`abort/` / `config/` / `headers/` / `url/` 都是这么出去的，根包原有的纯函数在 `util/` 里：`resolve_method` / `basic_auth` / `build_prepared_request` / `decode_body` / `encode_body` / `media_type` / `declares_event_stream` / `status_allowed`。
 
 判据落在**签名**上，不是「感觉像工具函数」：只要返回 `Response` 或抛 `HttpError`，就必须待在 `client` 包（或 `response` / `http_error` 自己）——下游包一旦反过来依赖上游就成环。所以 `prepare_request` / `build_response`（`client/pipeline.mbt` / `redirects.mbt`）与 `transport_error` / `status_error` / `validate_response`（`client/errors.mbt`）都在 `client` 包里，它们正是「与门面类型接壤」的那一层；`util` 的准入条件写在 `src/util/moon.pkg` 里，往里加东西前先看那一条。

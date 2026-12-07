@@ -27,7 +27,7 @@ fn decode_in_pieces(input : Bytes, piece_size : Int32) -> Array[Bytes] raise {
 fn joined(pieces : Array[Bytes]) -> Bytes {
   let buf = @buffer.Buffer::Buffer()
   for piece in pieces {
-    buf.write_bytes(piece)
+    buf.write_bytesview(piece)
   }
   buf.to_bytes()
 }

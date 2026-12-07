@@ -52,17 +52,17 @@ fn roundtrip(data : Bytes, frame_size : Int32) -> Unit raise {
     } else {
       data.length()
     }
-    wire.write_bytes(
+    wire.write_bytesview(
       @httpproto.render_chunk_frame(data.exact_view(start~, end~).to_owned()),
     )
     start = end
   }
   // 空输入也要有终止帧：chunked 报文的最小形状就是「只有终止帧」
-  wire.write_bytes(@httpproto.render_last_chunk())
+  wire.write_bytesview(@httpproto.render_last_chunk())
   let decoder = @httpproto.ChunkDecoder::new()
   let out = @buffer.Buffer::Buffer()
   for piece in decoder.feed(wire.to_bytes()) {
-    out.write_bytes(piece)
+    out.write_bytesview(piece)
   }
   decoder.finish()
   assert_eq(out.to_bytes(), data)

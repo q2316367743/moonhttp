@@ -77,7 +77,7 @@ pub fn render_request_head(
     raise ParseError::Malformed("请求方法不是合法 token：\{meth}")
   }
   validate_target(target)
-  let buf = @buffer.Buffer::Buffer(size_hint=128)
+  let buf = @buffer.Buffer::Buffer(capacity=128)
   write_ascii(buf, meth, "请求方法")
   buf.write_byte(b' ')
   write_ascii(buf, target, "请求目标")
@@ -93,7 +93,7 @@ pub fn render_request_head(
     // 头值允许非 ASCII（obs-text 本来就合法；实践中常有裸 UTF-8 的头值），
     // 按 UTF-8 编成字节——比 latin1 更接近当代服务器的实际行为，
     // 与 docs/15 之外「值是透明字节序列」的口径一致。
-    buf.write_bytes(@utf8.encode(value))
+    buf.write_bytesview(@utf8.encode(value))
     write_ascii(buf, "\r\n", "行尾")
   }
   write_ascii(buf, "\r\n", "头块终止")

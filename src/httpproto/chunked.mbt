@@ -46,7 +46,7 @@ pub fn ChunkDecoder::new() -> ChunkDecoder {
   {
     state: Size,
     remaining: 0,
-    line: @buffer.Buffer::Buffer(size_hint=16),
+    line: @buffer.Buffer::Buffer(capacity=16),
     crlf_len: 0,
   }
 }
